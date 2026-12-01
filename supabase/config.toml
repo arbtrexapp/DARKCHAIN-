@@ -1,1 +1,8 @@
+project_id = "xqqqvlohojssfuyjbtip"
+
+[functions.darkchain-site]
+verify_jwt = false
+
+[functions.darkchain-api]
+verify_jwt = false
 
