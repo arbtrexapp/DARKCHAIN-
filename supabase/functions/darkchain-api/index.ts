@@ -99,7 +99,7 @@ Deno.serve(async (req: Request) => {
 
     if (req.method === "GET" && path === "my-purchases") {
       const { data, error } = await db.from("purchases")
-        .select("id,amount_usdt,payment_network,payment_txid,payment_status,created_at,verified_at,packages(name)")
+        .select("id,user_id,package_id,amount_usdt,payment_network,payment_txid,payment_status,created_at,packages(name)")
         .eq("user_id", user.id)
         .order("created_at", { ascending: false });
 
