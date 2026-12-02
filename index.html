@@ -39,6 +39,40 @@ label{color:var(--muted);font-size:12px}
 .small{font-size:12px}
 footer{border-top:1px solid var(--line);padding:24px;text-align:center;color:#6f897b;font-size:12px}
 hr{border:0;border-top:1px solid var(--line);margin:18px 0}
+  .toolgrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(230px,1fr));
+  gap: 14px;
+}
+.toolcard {
+  background: #08130d;
+  border: 1px solid #1d3b2c;
+  border-radius: 7px;
+  padding: 16px;
+}
+.toolcard h3 { color: #00d68a; }
+.toolcard input, .toolcard select {
+  width: 100%;
+  background: #050c08;
+  border: 1px solid #1d3b2c;
+  padding: 12px;
+  color: white;
+  margin: 8px 0;
+}
+.toolresult {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: #030805;
+  border: 1px solid #1d3b2c;
+  padding: 12px;
+  margin-top: 10px;
+  color: white;
+  font-size: 12px;
+}
+.toolhint {
+  font-size: 11px;
+  color: #9bb3a5;
+}
 </style>
 </head>
 <body>
@@ -110,6 +144,67 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
 <button class="btn alt" id="logoutBtn">SIGN OUT</button>
 </div>
 </div>
+  <section id="investigationTools">
+
+<div class="eyebrow">LIVE INTELLIGENCE</div>
+<h2>INVESTIGATION TOOLS</h2>
+
+<p class="toolhint">
+Public records and blockchain data only.
+IP location is approximate. Phone numbers do not reveal live location.
+</p>
+
+<div class="toolgrid">
+
+<div class="toolcard">
+<h3>01 / WALLET INTELLIGENCE</h3>
+
+<label>Network</label>
+<select id="walletNetwork">
+<option value="TRON">TRON / TRC20</option>
+<option value="BTC">BITCOIN</option>
+<option value="ETH">ETHEREUM</option>
+</select>
+
+<label>Wallet address</label>
+<input id="walletAddress" placeholder="Enter public wallet address">
+
+<button class="btn" id="walletRun">ANALYSE WALLET</button>
+<div class="toolresult hidden" id="walletResult"></div>
+</div>
+
+<div class="toolcard">
+<h3>02 / IP INTELLIGENCE</h3>
+
+<label>IP address</label>
+<input id="ipAddress" placeholder="Example: 8.8.8.8">
+
+<button class="btn" id="ipRun">LOOK UP IP</button>
+<div class="toolresult hidden" id="ipResult"></div>
+</div>
+
+<div class="toolcard">
+<h3>03 / DOMAIN INTELLIGENCE</h3>
+
+<label>Website domain</label>
+<input id="domainName" placeholder="example.com">
+
+<button class="btn" id="domainRun">ANALYSE DOMAIN</button>
+<div class="toolresult hidden" id="domainResult"></div>
+</div>
+
+<div class="toolcard">
+<h3>04 / PHONE NUMBER CHECK</h3>
+
+<label>International phone number</label>
+<input id="phoneNumber" placeholder="+2348012345678">
+
+<button class="btn" id="phoneRun">CHECK NUMBER</button>
+<div class="toolresult hidden" id="phoneResult"></div>
+</div>
+
+</div>
+</section>
 <section>
 <div class="eyebrow">PAYMENT CONTROL</div>
 <h2>MY PURCHASES</h2>
@@ -255,6 +350,55 @@ note("Purchase rejected.");await loadAdminPurchases();
 });
 }catch(e){$("adminPurchases").textContent=e.message}
 }
+  async function runIntel(endpoint, body, resultId, buttonId) {
+
+  const output = $(resultId);
+  const button = $(buttonId);
+
+  output.classList.remove("hidden");
+  output.textContent = "Analysing...";
+  button.disabled = true;
+
+  try {
+    const result = await api(endpoint, "POST", body);
+    output.textContent = JSON.stringify(result, null, 2);
+  } catch (error) {
+    output.textContent = "ERROR: " + error.message;
+  } finally {
+    button.disabled = false;
+  }
+}
+
+$("walletRun").onclick = () => runIntel(
+  "intel-wallet",
+  {
+    network: $("walletNetwork").value,
+    address: $("walletAddress").value.trim()
+  },
+  "walletResult",
+  "walletRun"
+);
+
+$("ipRun").onclick = () => runIntel(
+  "intel-ip",
+  { ip: $("ipAddress").value.trim() },
+  "ipResult",
+  "ipRun"
+);
+
+$("domainRun").onclick = () => runIntel(
+  "intel-domain",
+  { domain: $("domainName").value.trim() },
+  "domainResult",
+  "domainRun"
+);
+
+$("phoneRun").onclick = () => runIntel(
+  "intel-phone",
+  { phone: $("phoneNumber").value.trim() },
+  "phoneResult",
+  "phoneRun"
+);
 async function refresh(){
 const {data:{session:s}}=await supabase.auth.getSession();session=s;
 $("terminal").classList.toggle("hidden",!s);
